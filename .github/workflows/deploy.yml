@@ -24,6 +24,12 @@ jobs:
 
     - name: Build the project
       run: npm run build
+      env:
+        # Add these three as repository secrets (Settings > Secrets and variables > Actions).
+        # Without them the site builds fine, but the contact form shows a "being set up" notice instead.
+        VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+        VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+        VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
 
     - name: Deploy to Netlify
       uses: nwtgck/actions-netlify@v2.0.0

@@ -1,7 +1,7 @@
-import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/mona-sans/wdth.css'
-import App from './App.tsx'
-import './index.css'
-import './styles/site.css'
+import { createRoot } from "react-dom/client";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/inter";
+import App from "./App.tsx";
+import "./index.css";
 
 createRoot(document.getElementById("root")!).render(<App />);
