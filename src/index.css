@@ -1,5 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -99,36 +98,6 @@
   }
 
   body {
-    @apply bg-background text-foreground font-[Poppins];
-  }
-
-  .section-title {
-    @apply text-2xl font-bold text-portfolio-navy-blue mb-6 py-2 border-b-2 border-portfolio-yellow inline-block;
-  }
-
-  .timeline-item {
-    @apply relative pl-8 pb-8;
-  }
-
-  .timeline-item::before {
-    content: "";
-    @apply absolute left-0 top-1 w-4 h-4 bg-portfolio-navy-blue rounded-full;
-  }
-
-  .timeline-item::after {
-    content: "";
-    @apply absolute left-2 top-5 h-full w-0.5 bg-gray-200;
-  }
-
-  .timeline-item:last-child::after {
-    @apply hidden;
-  }
-
-  .skill-bar {
-    @apply relative h-2 bg-gray-200 rounded-full overflow-hidden;
-  }
-
-  .skill-progress {
-    @apply absolute left-0 top-0 h-full bg-portfolio-navy-blue rounded-full;
+    @apply bg-background text-foreground;
   }
 }
