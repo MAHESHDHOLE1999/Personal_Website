@@ -2,6 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Scroll entrances start hidden only when motion is welcome and JavaScript runs (see useReveal.ts). -->
+    <script>
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("motion");
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mahesh Dhole | Full-Stack Developer & Digital Solutions Partner</title>
     <meta name="description" content="Mahesh Dhole is a full-stack developer building web applications, e-commerce platforms and business systems with React, Next.js, Node.js and Laravel. Open to freelance and remote work." />
@@ -12,21 +16,21 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href="https://maheshdhole.netlify.app/" />
+    <link rel="canonical" href="https://maheshdhole.com/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Mahesh Dhole" />
     <meta property="og:title" content="Mahesh Dhole | Full-Stack Developer & Digital Solutions Partner" />
     <meta property="og:description" content="Web applications, e-commerce platforms and business systems, built end to end. Open to freelance and remote work." />
-    <meta property="og:url" content="https://maheshdhole.netlify.app/" />
-    <meta property="og:image" content="https://maheshdhole.netlify.app/images/og.png" />
+    <meta property="og:url" content="https://maheshdhole.com/" />
+    <meta property="og:image" content="https://maheshdhole.com/images/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Mahesh Dhole, Full-Stack Developer and Digital Solutions Partner" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Mahesh Dhole | Full-Stack Developer & Digital Solutions Partner" />
     <meta name="twitter:description" content="Web applications, e-commerce platforms and business systems, built end to end. Open to freelance and remote work." />
-    <meta name="twitter:image" content="https://maheshdhole.netlify.app/images/og.png" />
+    <meta name="twitter:image" content="https://maheshdhole.com/images/og.png" />
 
     <script type="application/ld+json">
       {
@@ -34,11 +38,11 @@
         "@graph": [
           {
             "@type": "Person",
-            "@id": "https://maheshdhole.netlify.app/#person",
+            "@id": "https://maheshdhole.com/#person",
             "name": "Mahesh Dhole",
             "jobTitle": "Full-Stack Developer",
             "description": "Full-stack developer building web applications, e-commerce platforms and business systems.",
-            "url": "https://maheshdhole.netlify.app/",
+            "url": "https://maheshdhole.com/",
             "worksFor": { "@type": "Organization", "name": "KG Tech" },
             "alumniOf": { "@type": "CollegeOrUniversity", "name": "Datta Meghe Institute of Higher Education and Research" },
             "knowsAbout": ["React", "Next.js", "TypeScript", "Node.js", "Express", "Laravel", "PHP", "MongoDB", "MySQL", "PostgreSQL", "Tailwind CSS", "E-commerce development", "CRM development"],
@@ -50,11 +54,11 @@
           },
           {
             "@type": "WebSite",
-            "@id": "https://maheshdhole.netlify.app/#website",
-            "url": "https://maheshdhole.netlify.app/",
+            "@id": "https://maheshdhole.com/#website",
+            "url": "https://maheshdhole.com/",
             "name": "Mahesh Dhole",
             "inLanguage": "en",
-            "publisher": { "@id": "https://maheshdhole.netlify.app/#person" }
+            "publisher": { "@id": "https://maheshdhole.com/#person" }
           }
         ]
       }

@@ -9,7 +9,7 @@ export const site = {
   name: "Mahesh Dhole",
   role: "Full-Stack Developer",
   positioning: "Full-Stack Developer · Digital Solutions Partner",
-  url: "https://maheshdhole.netlify.app",
+  url: "https://maheshdhole.com",
   description:
     "Mahesh Dhole is a full-stack developer building web applications, e-commerce platforms and business systems with React, Next.js, Node.js and Laravel. Open to freelance and remote work.",
   current: {

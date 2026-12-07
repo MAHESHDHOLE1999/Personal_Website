@@ -21,7 +21,7 @@ const principles = [
 function ProfileCard() {
   return (
     <aside aria-label="Profile" className="reveal overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="relative aspect-[4/3] border-b border-line bg-raised">
+      <div className={site.portrait ? "relative aspect-[4/3] border-b border-line bg-raised" : "relative aspect-[3/1] border-b border-line bg-raised lg:aspect-[4/3]"}>
         {site.portrait ? (
           <img
             src={site.portrait.src}
@@ -34,7 +34,7 @@ function ProfileCard() {
         ) : (
           // Neutral placeholder until an approved photo is supplied.
           <div className="absolute inset-0 grid place-items-center bg-[linear-gradient(to_right,rgb(245_245_240/0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgb(245_245_240/0.035)_1px,transparent_1px)] bg-[size:24px_24px]">
-            <span className="grid h-24 w-24 place-items-center rounded-full border border-line bg-bg font-display text-3xl font-medium tracking-tight text-fg" aria-hidden="true">
+            <span className="grid h-16 w-16 place-items-center rounded-full border border-line bg-bg font-display text-2xl lg:h-24 lg:w-24 lg:text-3xl font-medium tracking-tight text-fg" aria-hidden="true">
               MD
             </span>
           </div>
@@ -67,7 +67,7 @@ function ProfileCard() {
 
 export default function About() {
   return (
-    <section id="about" aria-labelledby="about-title" className="relative py-24 lg:py-36">
+    <section id="about" aria-labelledby="about-title" className="relative py-20 md:py-28 lg:py-36">
       <div className="shell">
         <SectionHeading
           index="01"
@@ -113,7 +113,7 @@ export default function About() {
               <p className="meta">Published research</p>
               <p className="mt-3 font-display text-lg font-medium text-fg">{publication.title}</p>
               <p className="mt-1 text-sm text-muted">{publication.venue}. {publication.detail}</p>
-              <a className="link-arrow mt-4 text-sm" href={publication.url} target="_blank" rel="noopener noreferrer">
+              <a className="link-arrow mt-2 py-2 text-sm" href={publication.url} target="_blank" rel="noopener noreferrer">
                 Read the paper <ArrowUpRight size={14} aria-hidden="true" />
                 <span className="sr-only">(opens in a new tab)</span>
               </a>

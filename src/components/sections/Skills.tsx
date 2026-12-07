@@ -4,7 +4,7 @@ import TechGraph from "@/components/ui/TechGraph";
 
 export default function Skills() {
   return (
-    <section id="expertise" aria-labelledby="expertise-title" className="relative border-t border-line py-24 lg:py-36">
+    <section id="expertise" aria-labelledby="expertise-title" className="relative border-t border-line py-20 md:py-28 lg:py-36">
       <div className="shell">
         <SectionHeading
           index="04"
@@ -23,10 +23,11 @@ export default function Skills() {
           {skillGroups.map((g) => (
             <div key={g.name} className="flex flex-col p-6">
               <h3 className="h-card text-xl">{g.name}</h3>
-              <p className="mt-2 min-h-[3lh] text-sm text-muted">{g.summary}</p>
-              <ul className="mt-6 grid gap-2 border-t border-line pt-5">
+              <p className="mt-2 text-sm text-muted lg:min-h-[3lh]">{g.summary}</p>
+              {/* Phones and tablets: compact tags. Desktop: a column per group. */}
+              <ul className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5 lg:mt-6 lg:grid lg:gap-2">
                 {g.items.map((t) => (
-                  <li key={t} className="text-fg">{t}</li>
+                  <li key={t} className="chip text-fg lg:border-0 lg:p-0 lg:text-base">{t}</li>
                 ))}
               </ul>
             </div>

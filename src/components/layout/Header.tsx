@@ -112,9 +112,10 @@ export default function Header() {
         Skip to content
       </a>
       <div className="shell flex h-[var(--header-h)] items-center gap-6">
-        <Link to="/#home" className="group mr-auto flex items-baseline gap-2 font-display" aria-label="Mahesh Dhole, home">
+        <Link to="/#home" className="group mr-auto flex min-h-11 items-center gap-2 font-display">
           <span className="text-[1.05rem] font-semibold uppercase tracking-[0.08em]">Mahesh Dhole</span>
           <span className="hidden text-sm text-muted sm:inline">/ {site.role}</span>
+          <span className="sr-only">(home)</span>
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">

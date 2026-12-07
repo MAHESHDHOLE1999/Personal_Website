@@ -4,7 +4,7 @@ import SectionHeading from "@/components/layout/SectionHeading";
 
 export default function Experience() {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="relative border-t border-line py-24 lg:py-36">
+    <section id="experience" aria-labelledby="experience-title" className="relative border-t border-line py-20 md:py-28 lg:py-36">
       <div className="shell">
         <SectionHeading
           index="05"

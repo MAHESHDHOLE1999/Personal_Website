@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://maheshdhole.netlify.app/sitemap.xml
+Sitemap: https://maheshdhole.com/sitemap.xml

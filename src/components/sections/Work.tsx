@@ -100,7 +100,7 @@ function ProjectCard({ project }: { project: Project }) {
 
 export default function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="relative border-t border-line pt-24 lg:pt-36">
+    <section id="work" aria-labelledby="work-title" className="relative border-t border-line pt-20 md:pt-28 lg:pt-36">
       <div className="shell">
         <SectionHeading
           index="03"
@@ -134,7 +134,7 @@ export default function Work() {
                 <p className="text-muted lg:col-span-6">{b.text}</p>
                 <div className="flex items-center gap-4 lg:col-span-3 lg:justify-end">
                   <span className="text-sm text-muted">{b.stack.join(" · ")}</span>
-                  <a className="link-arrow text-sm" href={b.github} target="_blank" rel="noopener noreferrer">
+                  <a className="link-arrow py-2 text-sm" href={b.github} target="_blank" rel="noopener noreferrer">
                     <Github size={14} aria-hidden="true" /> Code
                     <span className="sr-only">for {b.title} on GitHub (opens in a new tab)</span>
                   </a>

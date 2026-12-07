@@ -1,2 +1,6 @@
+# One canonical address: the Netlify subdomain is a duplicate of the custom domain, so send it there.
+# (www and http are already redirected to https://maheshdhole.com by Netlify's domain settings.)
+https://maheshdhole.netlify.app/*   https://maheshdhole.com/:splat   301!
+
 # Single-page app: let React Router handle /work/:slug and the 404 page.
 /*    /index.html   200

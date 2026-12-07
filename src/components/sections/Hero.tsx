@@ -1,16 +1,11 @@
-import { useRef } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { site } from "@/data/site";
 import Split from "@/components/ui/Split";
 import UiSketch from "@/components/ui/UiSketch";
 import CodePanel from "@/components/ui/CodePanel";
 import CodePortrait from "@/components/ui/CodePortrait";
-import { EASE, MQ } from "@/lib/motion";
-
-gsap.registerPlugin(useGSAP);
 
 const headline = ["Building digital", "experiences that move", "businesses forward."];
 
@@ -60,43 +55,20 @@ function ProductSplit() {
 }
 
 export default function Hero() {
-  const root = useRef<HTMLElement>(null);
 
-  // Intro, in reading order: headline lines rise out of their masks, then the supporting copy and CTAs,
-  // while the visual opens from its lower edge. Everything is readable within about a second.
-  useGSAP(
-    () => {
-      gsap.matchMedia().add({ motion: MQ.motion, wide: MQ.wide }, (ctx) => {
-        const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
-        if (!motion) return;
-        gsap
-          .timeline({ defaults: { ease: EASE } })
-          .from(".hero-chip", { y: 10, opacity: 0, duration: 0.7 }, 0)
-          .from(".hero-line > span", { yPercent: 105, rotate: wide ? 2 : 0, transformOrigin: "0% 100%", duration: 1.1, stagger: 0.07 }, 0.05)
-          .from(".hero-fade", { y: 16, opacity: 0, duration: 0.8, stagger: 0.06 }, 0.35)
-          .from(".hero-cta > *", { y: 14, opacity: 0, duration: 0.7, stagger: 0.06 }, 0.5)
-          .from(
-            ".hero-frame",
-            { clipPath: wide ? "inset(22% 0% 0% 0% round 8px)" : "inset(8% 0% 0% 0% round 8px)", opacity: 0, duration: 1.3, clearProps: "clipPath" },
-            0.25,
-          )
-          .from(".hero-frame .split-front", { scale: 1.06, duration: 1.6, clearProps: "transform" }, 0.25)
-          .from(".hero-caption", { opacity: 0, duration: 0.6 }, 0.9);
-      });
-    },
-    { scope: root },
-  );
-
+  // The intro (headline lines rising out of their masks, then copy, CTAs and the visual opening) is CSS:
+  // see "Hero intro" in index.css. It starts on first paint and reads nothing from the page, so it can't
+  // delay the main thread or the largest paint.
   return (
-    <section id="home" ref={root} aria-labelledby="hero-title" className="relative pt-[calc(var(--header-h)+2.5rem)] lg:pt-[calc(var(--header-h)+4rem)]">
+    <section id="home" aria-labelledby="hero-title" className="relative pt-[calc(var(--header-h)+2.5rem)] lg:pt-[calc(var(--header-h)+4rem)]">
       <div className="shell">
         <p className="hero-chip mb-8 inline-flex items-center gap-3 rounded-full border border-line bg-surface/60 py-1.5 pl-3 pr-4 text-sm text-muted">
           <span className="dot" aria-hidden="true" /> {site.availability}
         </p>
         <h1 id="hero-title" className="h-display">
-          {headline.map((l) => (
+          {headline.map((l, i) => (
             <span key={l} className="hero-line block overflow-hidden pb-[0.06em]">
-              <span className="block">{l}</span>
+              <span className="block" style={{ "--l": i } as CSSProperties}>{l}</span>
             </span>
           ))}
         </h1>

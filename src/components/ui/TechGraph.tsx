@@ -1,11 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { techGraph, type TechNode } from "@/data/skills";
-import { EASE, MQ } from "@/lib/motion";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+import { MQ } from "@/lib/motion";
 
 const { groups, edges } = techGraph;
 const groupOf = new Map(groups.flatMap((g) => g.items.map((n) => [n.name, g.name] as const)));
@@ -39,6 +34,7 @@ function curve(a: Box, b: Box, same: boolean) {
  * The core stack as a small map: frontend, backend, database, with the connections between them.
  * Hover or focus a technology to trace its connections; click to keep it selected. On phones the lines are
  * hidden (they would cross wrapped rows) and the highlight and description carry the same information.
+ * The lines draw in once when the map scrolls into view (CSS, triggered by useReveal via data-draw).
  */
 export default function TechGraph() {
   const root = useRef<HTMLDivElement>(null);
@@ -64,35 +60,11 @@ export default function TechGraph() {
     return () => ro.disconnect();
   }, []);
 
-  // Lines draw in once, after the pills have arrived.
-  const drawn = useRef(false);
-  useGSAP(
-    () => {
-      if (!paths.length || drawn.current) return;
-      drawn.current = true;
-      gsap.matchMedia().add(MQ.motion, () => {
-        gsap.fromTo(
-          ".tg-edge",
-          { strokeDasharray: 1, strokeDashoffset: 1 },
-          {
-            strokeDashoffset: 0,
-            duration: 1.4,
-            ease: EASE,
-            stagger: 0.08,
-            delay: 0.3,
-            clearProps: "strokeDasharray,strokeDashoffset",
-            scrollTrigger: { trigger: root.current, start: "top 80%", once: true },
-          },
-        );
-      });
-    },
-    { scope: root, dependencies: [paths.length] },
-  );
-
   return (
     <div
       ref={root}
       className="tg relative"
+      data-draw
       data-focus={focus ?? undefined}
       onKeyDown={(e) => e.key === "Escape" && setPicked(null)}
     >
@@ -101,7 +73,7 @@ export default function TechGraph() {
           const on = lit && (edges[i][0] === focus || edges[i][1] === focus) ? "" : undefined;
           return (
             <g key={edges[i].join()}>
-              <path className="tg-edge" d={d} pathLength={1} data-lit={on} />
+              <path className="tg-edge" d={d} pathLength={1} data-lit={on} style={{ "--i": i } as CSSProperties} />
               <path className="tg-pulse" d={d} pathLength={400} data-lit={on} />
             </g>
           );

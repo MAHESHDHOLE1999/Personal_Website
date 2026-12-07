@@ -5,7 +5,7 @@ import SectionHeading from "@/components/layout/SectionHeading";
 
 export default function Services() {
   return (
-    <section id="services" aria-labelledby="services-title" className="relative border-t border-line py-24 lg:py-36">
+    <section id="services" aria-labelledby="services-title" className="relative border-t border-line py-20 md:py-28 lg:py-36">
       <div className="shell">
         <SectionHeading
           index="02"
@@ -21,7 +21,7 @@ export default function Services() {
               <span className="font-display text-sm text-muted transition-colors group-hover:text-accent">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="h-card mt-10">{s.title}</h3>
+              <h3 className="h-card mt-6 lg:mt-10">{s.title}</h3>
               <p className="mt-3 text-muted">{s.value}</p>
               <ul className="mt-6 flex flex-wrap gap-2 pt-2">
                 {s.includes.map((x) => (

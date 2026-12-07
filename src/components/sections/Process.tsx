@@ -3,7 +3,7 @@ import SectionHeading from "@/components/layout/SectionHeading";
 
 export default function Process() {
   return (
-    <section id="process" aria-labelledby="process-title" className="relative border-t border-line py-24 lg:py-36">
+    <section id="process" aria-labelledby="process-title" className="relative border-t border-line py-20 md:py-28 lg:py-36">
       <div className="shell">
         <SectionHeading
           index="06"

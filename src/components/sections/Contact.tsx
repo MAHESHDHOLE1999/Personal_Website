@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import emailjs, { EmailJSResponseStatus } from "@emailjs/browser";
 import { ArrowUpRight, CalendarDays, Check, Github, Linkedin, Mail } from "lucide-react";
 import { site } from "@/data/site";
 import { budgets, projectTypes } from "@/data/services";
@@ -14,7 +13,11 @@ const config = {
 const configured = Boolean(config.service && config.template && config.publicKey);
 
 type Status = "idle" | "sending" | "sent" | "error" | "throttled";
-type Field = "name" | "email" | "company" | "type" | "budget" | "message";
+
+/** EmailJS rejects with { status, text }; anything else (offline, blocked script) is a network failure. */
+const statusOf = (err: unknown) =>
+  typeof err === "object" && err !== null && "status" in err && typeof err.status === "number" ? err.status : 0;
+type Field = "name" | "email" | "subject" | "type" | "budget" | "message";
 type Errors = Partial<Record<Field | "form", string>>;
 
 /** Bots usually submit instantly; people take longer than this to fill in the form. */
@@ -22,10 +25,15 @@ const MIN_FILL_MS = 3000;
 
 function validate(d: Record<string, string>): Errors {
   const e: Errors = {};
-  if (!d.name) e.name = "Please add your name.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) e.email = "Please add an email like name@company.com.";
+  if (!d.name) e.name = "Please add your full name.";
+  else if (d.name.length > 100) e.name = "Please keep your name under 100 characters.";
+  if (!d.email) e.email = "Please add your email address.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) e.email = "Please check your email address, e.g. name@company.com.";
+  if (!d.subject) e.subject = "Please add a short subject.";
+  else if (d.subject.length > 120) e.subject = "Please keep the subject under 120 characters.";
   if (!d.type) e.type = "Please choose the closest project type.";
   if (d.message.length < 20) e.message = "Please describe the project in a sentence or two (20 characters or more).";
+  else if (d.message.length > 5000) e.message = "Please keep the message under 5,000 characters.";
   return e;
 }
 
@@ -75,7 +83,10 @@ export default function Contact() {
     setStatus("sending");
     const typeLabel = projectTypes.find((t) => t.id === d.type)?.label ?? d.type;
     try {
-      // subject and message carry everything, so the existing EmailJS template works unchanged.
+      // Loaded on first send, so the library costs nothing for visitors who only read the site.
+      const { default: emailjs } = await import("@emailjs/browser");
+      // One variable per form field; the EmailJS template lays them out (see README > Contact form).
+      // The recipient is set in the EmailJS template (server side); the page can't change it.
       await emailjs.send(
         config.service,
         config.template,
@@ -83,18 +94,11 @@ export default function Contact() {
           from_name: d.name,
           from_email: d.email,
           reply_to: d.email,
-          subject: `${typeLabel}${d.company ? ` · ${d.company}` : ""}`,
-          message: [
-            `Project type: ${typeLabel}`,
-            `Company: ${d.company || "Not given"}`,
-            `Budget: ${d.budget || "Not given"}`,
-            "",
-            d.message,
-          ].join("\n"),
-          company: d.company,
+          subject: d.subject,
           project_type: typeLabel,
-          budget: d.budget,
-          sent_at: new Date().toLocaleString(),
+          budget: d.budget || "Not specified",
+          message: d.message,
+          sent_at: new Date().toUTCString(),
         },
         { publicKey: config.publicKey, limitRate: { id: "contact", throttle: 30000 }, blockHeadless: true },
       );
@@ -102,7 +106,11 @@ export default function Contact() {
       setType("");
       setStatus("sent");
     } catch (err) {
-      setStatus(err instanceof EmailJSResponseStatus && err.status === 429 ? "throttled" : "error");
+      const code = statusOf(err);
+      // 4xx/5xx from EmailJS other than 429 means the service itself refused (e.g. its mail connection),
+      // not anything the visitor did, so they are pointed to another channel.
+      if (code !== 429) console.error("Contact form: EmailJS send failed", code || err);
+      setStatus(code === 429 ? "throttled" : "error");
     } finally {
       busy.current = false;
     }
@@ -119,7 +127,7 @@ export default function Contact() {
     errors[name] && <span className="field-error" id={`error-${name}`}>{errors[name]}</span>;
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative border-t border-line py-24 lg:py-36">
+    <section id="contact" aria-labelledby="contact-title" className="relative border-t border-line py-20 md:py-28 lg:py-36">
       <div className="shell grid-12 gap-y-14">
         <div className="col-span-4 lg:col-span-5">
           <p className="eyebrow reveal"><b>07</b> <span aria-hidden="true">/</span> Contact</p>
@@ -208,18 +216,25 @@ export default function Contact() {
                 <fieldset disabled={!configured || status === "sending"} className="mt-6 grid gap-5 sm:grid-cols-2">
                   <legend className="sr-only">Your project</legend>
                   <div className="field">
-                    <label htmlFor="contact-name">Name</label>
+                    <label htmlFor="contact-name">Full name</label>
                     <input className="input" type="text" autoComplete="name" {...a11y("name")} />
                     {error("name")}
                   </div>
                   <div className="field">
-                    <label htmlFor="contact-email">Work email</label>
+                    <label htmlFor="contact-email">Email address</label>
                     <input className="input" type="email" autoComplete="email" inputMode="email" {...a11y("email")} />
                     {error("email")}
                   </div>
-                  <div className="field">
-                    <label htmlFor="contact-company">Company <span className="hint">(optional)</span></label>
-                    <input className="input" type="text" autoComplete="organization" {...a11y("company", false)} />
+                  <div className="field sm:col-span-2">
+                    <label htmlFor="contact-subject">Subject</label>
+                    <input
+                      className="input"
+                      type="text"
+                      maxLength={120}
+                      placeholder="e.g. New booking website for our clinic"
+                      {...a11y("subject")}
+                    />
+                    {error("subject")}
                   </div>
                   <div className="field">
                     <label htmlFor="contact-type">Project type</label>
@@ -231,7 +246,7 @@ export default function Contact() {
                     </select>
                     {error("type")}
                   </div>
-                  <div className="field sm:col-span-2">
+                  <div className="field">
                     <label htmlFor="contact-budget">Budget range <span className="hint">(optional, USD)</span></label>
                     <select className="input" defaultValue="" {...a11y("budget", false)}>
                       <option value="">Prefer not to say</option>
@@ -241,10 +256,11 @@ export default function Contact() {
                     </select>
                   </div>
                   <div className="field sm:col-span-2">
-                    <label htmlFor="contact-message">Project description</label>
+                    <label htmlFor="contact-message">Message</label>
                     <textarea
                       className="input min-h-36 resize-y"
                       rows={5}
+                      maxLength={5000}
                       placeholder="What are you building, who is it for, and when do you need it?"
                       {...a11y("message")}
                     />
@@ -266,7 +282,8 @@ export default function Contact() {
                       {errors.form && <span className="text-[#ff8a7a]">{errors.form}</span>}
                       {status === "error" && (
                         <span className="text-[#ff8a7a]">
-                          Your message didn't send. Please try again, or reach me on{" "}
+                          Your message couldn't be sent. Nothing is wrong on your side: please try again in a moment, or
+                          reach me on{" "}
                           <a className="underline underline-offset-4" href={site.links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>.
                         </span>
                       )}

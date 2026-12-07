@@ -4,7 +4,7 @@ import { testimonials } from "@/data/site";
 export default function Testimonials() {
   if (testimonials.length === 0) return null;
   return (
-    <section id="testimonials" aria-labelledby="testimonials-title" className="relative border-t border-line py-24 lg:py-36">
+    <section id="testimonials" aria-labelledby="testimonials-title" className="relative border-t border-line py-20 md:py-28 lg:py-36">
       <div className="shell">
         <h2 id="testimonials-title" className="eyebrow mb-12">Kind words</h2>
         <ul className="grid gap-6 md:grid-cols-2">
