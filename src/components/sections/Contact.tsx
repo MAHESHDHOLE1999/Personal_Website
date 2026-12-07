@@ -22,6 +22,9 @@ type Errors = Partial<Record<Field | "form", string>>;
 
 /** Bots usually submit instantly; people take longer than this to fill in the form. */
 const MIN_FILL_MS = 3000;
+/** EmailJS keeps the time of the last send under this localStorage key and refuses another within THROTTLE_MS. */
+const RATE_ID = "contact";
+const THROTTLE_MS = 30000;
 
 function validate(d: Record<string, string>): Errors {
   const e: Errors = {};
@@ -100,7 +103,7 @@ export default function Contact() {
           message: d.message,
           sent_at: new Date().toUTCString(),
         },
-        { publicKey: config.publicKey, limitRate: { id: "contact", throttle: 30000 }, blockHeadless: true },
+        { publicKey: config.publicKey, limitRate: { id: RATE_ID, throttle: THROTTLE_MS }, blockHeadless: true },
       );
       form.reset();
       setType("");
@@ -109,7 +112,15 @@ export default function Contact() {
       const code = statusOf(err);
       // 4xx/5xx from EmailJS other than 429 means the service itself refused (e.g. its mail connection),
       // not anything the visitor did, so they are pointed to another channel.
-      if (code !== 429) console.error("Contact form: EmailJS send failed", code || err);
+      if (code !== 429) {
+        console.error("Contact form: EmailJS send failed", code || err);
+        // EmailJS starts its throttle before sending, so a failed send would block the retry we ask for.
+        try {
+          localStorage.removeItem(RATE_ID);
+        } catch {
+          /* storage unavailable: nothing was stored either */
+        }
+      }
       setStatus(code === 429 ? "throttled" : "error");
     } finally {
       busy.current = false;
@@ -213,7 +224,7 @@ export default function Contact() {
                   </p>
                 )}
 
-                <fieldset disabled={!configured || status === "sending"} className="mt-6 grid gap-5 sm:grid-cols-2">
+                <fieldset disabled={!configured || status === "sending"} className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   <legend className="sr-only">Your project</legend>
                   <div className="field">
                     <label htmlFor="contact-name">Full name</label>
@@ -225,7 +236,7 @@ export default function Contact() {
                     <input className="input" type="email" autoComplete="email" inputMode="email" {...a11y("email")} />
                     {error("email")}
                   </div>
-                  <div className="field sm:col-span-2">
+                  <div className="field sm:col-span-2 lg:col-span-1 xl:col-span-2">
                     <label htmlFor="contact-subject">Subject</label>
                     <input
                       className="input"
@@ -255,7 +266,7 @@ export default function Contact() {
                       ))}
                     </select>
                   </div>
-                  <div className="field sm:col-span-2">
+                  <div className="field sm:col-span-2 lg:col-span-1 xl:col-span-2">
                     <label htmlFor="contact-message">Message</label>
                     <textarea
                       className="input min-h-36 resize-y"
@@ -273,7 +284,7 @@ export default function Contact() {
                     <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
                   </div>
 
-                  <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center lg:col-span-1 xl:col-span-2">
                     <button className="btn btn-primary" type="submit" data-magnetic>
                       {status === "sending" ? "Sending…" : "Send enquiry"}
                       {status !== "sending" && <ArrowUpRight size={18} aria-hidden="true" />}

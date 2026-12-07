@@ -22,23 +22,26 @@ export function useReveal(scope: RefObject<HTMLElement>, deps: unknown[] = []) {
     const root = scope.current;
     if (!root || !document.documentElement.classList.contains("motion")) return;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add("in");
-          io.unobserve(e.target);
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
+    const reveal: IntersectionObserverCallback = (entries, observer) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("in");
+        observer.unobserve(e.target);
+      }
+    };
+    const io = new IntersectionObserver(reveal, { rootMargin: "0px 0px -8% 0px" });
+    // Frames start clipped 18% from the top, and Chrome measures intersection after the element's own
+    // clip-path. With the margin above, a frame whose top edge was already on screen could stay hidden,
+    // leaving an empty gap (e.g. under a case-study title on a 900px-tall screen). Frames therefore use a
+    // margin that reaches below the viewport, so they open as soon as their edge comes into view.
+    const ioFrame = new IntersectionObserver(reveal, { rootMargin: "0px 0px 12% 0px" });
 
     root.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
       if (el.classList.contains("in")) return;
       if (el.hasAttribute("data-stagger")) {
         [...el.children].forEach((child, i) => (child as HTMLElement).style.setProperty("--i", String(i)));
       }
-      io.observe(el);
+      (el.classList.contains("reveal-frame") ? ioFrame : io).observe(el);
     });
 
     // Masks and frames drop their clip once open, so hover shadows and focus rings are never cut off.
@@ -50,6 +53,7 @@ export function useReveal(scope: RefObject<HTMLElement>, deps: unknown[] = []) {
 
     return () => {
       io.disconnect();
+      ioFrame.disconnect();
       root.removeEventListener("transitionend", settle);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

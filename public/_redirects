@@ -2,5 +2,8 @@
 # (www and http are already redirected to https://maheshdhole.com by Netlify's domain settings.)
 https://maheshdhole.netlify.app/*   https://maheshdhole.com/:splat   301!
 
-# Single-page app: let React Router handle /work/:slug and the 404 page.
-/*    /index.html   200
+# Single-page app: React Router renders every page from index.html.
+# Case studies are served with 200 (an unknown slug still shows the 404 page, marked noindex).
+# Any other path gets the same app with a real 404 status, so search engines don't index it as a page.
+/work/*   /index.html   200
+/*        /index.html   404
